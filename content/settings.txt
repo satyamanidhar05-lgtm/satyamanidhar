@@ -4,16 +4,16 @@
 #  Leave a value empty to hide it. Lines starting with # are notes.
 # ============================================================
 
-name: Your Name
+name: Satya Manidhar Vegi
 tagline: Travel & Landscape Photographer
 description: Portfolio of travel, landscape and night-sky photography by Your Name.
 
 # --- Contact (shown on the Contact page and in the footer) ---
-email: hello@example.com
-instagram: https://www.instagram.com/yourhandle
+email: manidhar.photography@gmail.com
+instagram: https://www.instagram.com/the_picture_poet/
 x:
 youtube:
-linkedin:
+linkedin:https://www.linkedin.com/in/satya-manidhar-vegi/
 facebook:
 website:
 
