@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<meta name="theme-color" content="#0a0a0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESCRIPTION}}">
+<meta property="og:image" content="{{OGIMAGE}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{ICON}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+
+<header class="hdr" id="hdr">
+  <a class="brand" href="#/" aria-label="{{NAME}} – home" id="brand"></a>
+  <nav class="nav" id="nav" aria-label="Main"><ul id="navlist"></ul></nav>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+
+<main id="view" tabindex="-1"></main>
+
+<footer class="ftr" id="ftr"></footer>
+
+<div class="lb" id="lb" hidden aria-modal="true" role="dialog" aria-label="Photo viewer">
+  <div class="lb-stage" id="lbStage"></div>
+  <button class="lb-btn lb-close" id="lbClose" aria-label="Close">&times;</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous photo">&#8249;</button>
+  <button class="lb-btn lb-next" id="lbNext" aria-label="Next photo">&#8250;</button>
+  <button class="lb-btn lb-fs" id="lbFs" aria-label="Full screen">&#x26F6;</button>
+  <div class="lb-cap"><span id="lbTitle"></span><span id="lbCount"></span></div>
+</div>
+
+<noscript><p style="padding:120px 24px;text-align:center">Please enable JavaScript to view this portfolio.</p></noscript>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
