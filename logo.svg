@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 60" width="220" height="60" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 14l14 18 14-18M22 32v14"/><path d="M44 46V14l16 32V14"/>
+  <text x="74" y="31" fill="#fff" stroke="none" font-family="Jost, Helvetica, Arial, sans-serif" font-size="15" letter-spacing="4">YOUR NAME</text>
+  <text x="74" y="46" fill="#9b9b96" stroke="none" font-family="Jost, Helvetica, Arial, sans-serif" font-size="8" letter-spacing="5">PHOTOGRAPHY</text>
+</svg>
