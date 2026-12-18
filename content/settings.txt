@@ -1,0 +1,33 @@
+# ============================================================
+#  YOUR SITE SETTINGS
+#  Change the text AFTER the colon. Keep each setting on one line.
+#  Leave a value empty to hide it. Lines starting with # are notes.
+# ============================================================
+
+name: Your Name
+tagline: Travel & Landscape Photographer
+description: Portfolio of travel, landscape and night-sky photography by Your Name.
+
+# --- Contact (shown on the Contact page and in the footer) ---
+email: hello@example.com
+instagram: https://www.instagram.com/yourhandle
+x:
+youtube:
+linkedin:
+facebook:
+website:
+
+# --- Page headings & text ---
+about_heading: About
+contact_heading: Get in touch
+contact_text: Available for commissions, collaborations and print enquiries.
+
+# --- Home page slideshow: seconds each photo stays on screen ---
+slideshow_seconds: 6
+
+# --- Prints page (only used if you make a folder called Prints inside photos) ---
+prints_url:
+prints_button: Buy prints
+
+# --- Footer (leave empty for an automatic "© year name") ---
+footer_text:

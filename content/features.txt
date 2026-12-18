@@ -1,0 +1,3 @@
+# Magazines, brands and clients that have featured you.
+# One per line:   Name | https://link
+# Add your own lines below. Leave the file empty to hide the section.
