@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 60" width="220" height="60" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M8 14l14 18 14-18M22 32v14"/><path d="M44 46V14l16 32V14"/>
-  <text x="74" y="31" fill="#fff" stroke="none" font-family="Jost, Helvetica, Arial, sans-serif" font-size="20" letter-spacing="4">Satya Manidhar</text>
-  <text x="74" y="46" fill="#9b9b96" stroke="none" font-family="Jost, Helvetica, Arial, sans-serif" font-size="8" letter-spacing="5">PHOTOGRAPHY</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 290 60" width="290" height="60" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M25 18c-3-5-17-6-17 5 0 9 18 6 18 15 0 11-15 10-19 4"/><path d="M36 46V14l13 21 13-21v32"/>
+  <text x="76" y="31" fill="#fff" stroke="none" font-family="Jost, Helvetica, Arial, sans-serif" font-size="20" letter-spacing="4">Satya Manidhar</text>
+  <text x="76" y="46" fill="#9b9b96" stroke="none" font-family="Jost, Helvetica, Arial, sans-serif" font-size="8" letter-spacing="5">PHOTOGRAPHY</text>
 </svg>
