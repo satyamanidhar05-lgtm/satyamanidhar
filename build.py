@@ -208,7 +208,7 @@ def main():
 
     def unique(slug):
         base, n = slug, 2
-        while slug in slugs or slug in {"about", "contact", "home"}:
+        while slug in slugs or slug in {"about", "contact", "home", "index", "404"}:
             slug, n = f"{base}-{n}", n + 1
         slugs.add(slug)
         return slug
@@ -286,7 +286,16 @@ def main():
     esc = lambda t: t.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
     for k, v in {"TITLE": title, "DESCRIPTION": desc, "OGIMAGE": og, "ICON": logo, "NAME": settings["name"]}.items():
         html = html.replace("{{" + k + "}}", esc(v))
-    (OUT / "index.html").write_text(html, encoding="utf-8")
+
+    # one file per page, so addresses like /travel/ladakh open directly (no "#")
+    pages = ["index", "about", "contact"]
+    for s in sections:
+        pages += [s["slug"]] + [f'{s["slug"]}/{c["slug"]}' for c in s["children"]]
+    for page in pages:
+        path = OUT / f"{page}.html"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(html.replace("{{BASE}}", "../" * page.count("/") or "./"), encoding="utf-8")
+    shutil.copy(ROOT / "assets" / "404.html", OUT / "404.html")
 
     n = len(home) + sum(len(s["photos"]) + sum(len(c["photos"]) for c in s["children"]) for s in sections)
     print(f"Done: {len(sections)} sections, {n} photos -> {OUT}")
