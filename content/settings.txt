@@ -6,7 +6,7 @@
 
 name: Satya Manidhar Vegi
 tagline: Travel & Landscape Photographer
-description: Portfolio of travel, landscape and night-sky photography by Your Name.
+description: Portfolio of travel, landscape and night-sky photography by Satya Manidhar Vegi.
 
 # --- Contact (shown on the Contact page and in the footer) ---
 email: manidhar.photography@gmail.com
