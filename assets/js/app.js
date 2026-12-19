@@ -44,6 +44,16 @@
   let DATA, view, hdr, cleanups = [];
   const onCleanup = fn => cleanups.push(fn);
 
+  /* ---------------------------------------------------------------- addresses */
+  // every page has a clean address (…/travel/ladakh); ROOT is the folder the site lives in
+  const baseEl = document.querySelector('base');
+  baseEl.href = baseEl.href; // pin it, so it does not move when the address changes
+  const ROOT = new URL(baseEl.href).pathname;
+  const url = path => ROOT + path;
+  // links shared before the addresses changed (…/#/travel) still work
+  const fromOld = () => location.hash.startsWith('#/') && (history.replaceState(null, '', url(location.hash.slice(2))), true);
+  fromOld();
+
   /* ---------------------------------------------------------------- boot */
   fetch('manifest.json', { cache: 'no-cache' })
     .then(r => r.json())
@@ -58,7 +68,8 @@
     first.querySelectorAll('li').forEach((li, i) => li.style.setProperty('--i', i));
 
     $('#burger').addEventListener('click', () => toggleMenu());
-    addEventListener('hashchange', () => navigate());
+    addEventListener('popstate', () => { fromOld(); navigate(); });
+    document.addEventListener('click', onLink);
     addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(false); });
 
     // header: transparent on top of home, solid elsewhere; hides when scrolling down
@@ -82,7 +93,19 @@
 
   const resizers = new Set();
   const isHome = () => !parts().length;
-  const parts = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  const parts = () => location.pathname.slice(ROOT.length).split('/').filter(x => x && x !== 'index.html').map(decodeURIComponent);
+
+  // moving between our own pages swaps the content without reloading
+  function onLink(e) {
+    const a = e.target.closest('a');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+    const href = a.getAttribute('href');
+    if (href.startsWith('#')) { e.preventDefault(); $(href)?.focus(); return; }
+    if (a.origin !== location.origin || !a.pathname.startsWith(ROOT)) return;
+    e.preventDefault();
+    if (a.pathname !== location.pathname) history.pushState(null, '', a.pathname);
+    navigate();
+  }
 
   function toggleMenu(force) {
     const on = force ?? !document.body.classList.contains('menu');
@@ -100,7 +123,7 @@
 
     const ul = $('#navlist');
     const li = (label, href, kids) => h('li', { class: kids ? 'has-sub' : '' }, h('a', { class: 'top', href, 'data-nav': href }, label), kids);
-    ul.append(li('Home', '#/'));
+    ul.append(li('Home', ROOT));
     DATA.sections.forEach(s => {
       let sub = null;
       if (s.children.length) {
@@ -108,13 +131,12 @@
         sub = [
           h('button', { class: 'chev', 'aria-label': `Show ${s.name} pages`, onclick: e => e.currentTarget.parentElement.classList.toggle('open') }, '⌄'),
           h('div', { class: 'sub', style: `--cols:${cols}` },
-            h('a', { href: `#/${s.slug}`, 'data-nav': `#/${s.slug}` }, `All ${s.name}`),
-            s.children.map(c => h('a', { href: `#/${s.slug}/${c.slug}`, 'data-nav': `#/${s.slug}/${c.slug}` }, c.name)))
+            s.children.map(c => h('a', { href: url(`${s.slug}/${c.slug}`), 'data-nav': url(`${s.slug}/${c.slug}`) }, c.name)))
         ];
       }
-      ul.append(li(s.name, `#/${s.slug}`, sub));
+      ul.append(li(s.name, url(s.slug), sub));
     });
-    ul.append(li('About', '#/about'), li('Contact', '#/contact'));
+    ul.append(li('About', url('about')), li('Contact', url('contact')));
     ul.addEventListener('click', e => { if (e.target.closest('a')) toggleMenu(false); });
   }
 
@@ -135,7 +157,7 @@
   /* ---------------------------------------------------------------- router */
   let current = null, first = true;
   function navigate(initial) {
-    const key = location.hash;
+    const key = location.pathname;
     if (!initial && key === current) return;
     current = key;
     LB.close(true);
@@ -159,7 +181,7 @@
 
   function markActive() {
     const p = parts();
-    const cur = '#/' + p.join('/');
+    const cur = url(p.join('/'));
     document.querySelectorAll('[data-nav]').forEach(a => {
       const href = a.getAttribute('data-nav');
       const topMatch = a.classList.contains('top') && (href === cur || (p.length && cur.startsWith(href + '/')) );
@@ -178,7 +200,7 @@
       if (ch) return { node: galleryView(ch.name, ch.photos, { parent: sec }), title: `${ch.name} | ${name}` };
     }
     if (sec) return { node: sectionView(sec), title: `${sec.name} | ${name}` };
-    return { node: h('p', { class: 'empty' }, 'Page not found. ', h('a', { href: '#/', style: 'text-decoration:underline' }, 'Back home')), title: name };
+    return { node: h('p', { class: 'empty' }, 'Page not found. ', h('a', { href: ROOT, style: 'text-decoration:underline' }, 'Back home')), title: name };
   }
 
   /* ---------------------------------------------------------------- reveal */
@@ -205,7 +227,7 @@
     const work = h('section', { class: 'wrap', id: 'work' },
       h('p', { class: 'eyebrow reveal', text: 'Portfolio' }),
       h('h2', { class: 'h2 reveal', text: 'Explore the work' }),
-      h('div', { class: 'cards' }, DATA.sections.map((s, i) => card(`#/${s.slug}`, s.name, allOf(s).length, cover(s), i)))
+      h('div', { class: 'cards' }, DATA.sections.map((s, i) => card(url(s.slug), s.name, allOf(s).length, cover(s), i)))
     );
     root.append(work);
 
@@ -311,7 +333,7 @@
     root.append(h('div', { class: 'banner' }, h('h1', { text: s.name }), h('p', { text: plural(total, 'photo') })));
     root.append(...introBlock(s));
     const gal = h('div', { class: 'gal' });
-    if (s.children.length) gal.append(h('div', { class: 'cards wide' }, s.children.map((c, i) => card(`#/${s.slug}/${c.slug}`, c.name, c.photos.length, c.photos[0], i))));
+    if (s.children.length) gal.append(h('div', { class: 'cards wide' }, s.children.map((c, i) => card(url(`${s.slug}/${c.slug}`), c.name, c.photos.length, c.photos[0], i))));
     if (s.photos.length) gal.append(masonry(s.photos));
     root.append(gal); return root;
   }
@@ -319,7 +341,7 @@
   function galleryView(title, photos, { parent } = {}) {
     const root = h('div', {});
     root.append(h('div', { class: 'banner' },
-      parent ? h('a', { class: 'crumb', href: `#/${parent.slug}` }, `← ${parent.name}`) : null,
+      parent ? h('a', { class: 'crumb', href: url(parent.slug) }, `← ${parent.name}`) : null,
       h('h1', { text: title }), h('p', { text: plural(photos.length, 'photo') })));
     root.append(h('div', { class: 'gal' }, masonry(photos)));
     return root;
