@@ -134,11 +134,15 @@ def process_photo(path):
     return {"title": caption, **info}
 
 
+by_path = {}                         # "Travel/Ladakh/IMG_001.jpg" -> photo
+
+
 def photos_of(folder):
     out = []
     for p in images_in(folder):
         try:
             out.append(process_photo(p))
+            by_path[p.relative_to(PHOTOS).as_posix().lower()] = out[-1]
         except Exception as e:  # a broken file should not break the whole site
             print(f"  ! skipped {p.relative_to(ROOT)}: {e}")
     return out
@@ -165,6 +169,20 @@ def parse_settings():
 
 def paragraphs(text):
     return [re.sub(r"\s*\n\s*", " ", p).strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+
+
+def featured_photos():
+    """Photos listed in content/featured.txt (missing ones are reported and left out)."""
+    out = []
+    for line in read_text(CONTENT / "featured.txt").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.lower() in by_path:
+            out.append(by_path[line.lower()])
+        else:
+            print(f"  ! featured.txt: no photo called {line}")
+    return out
 
 
 def parse_features():
@@ -258,6 +276,7 @@ def main():
         "about": {"paragraphs": paragraphs(read_text(CONTENT / "about.txt")),
                   "image": about_image, "features": parse_features()},
         "sections": sections,
+        "featured": featured_photos(),
     }
     (OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
 
