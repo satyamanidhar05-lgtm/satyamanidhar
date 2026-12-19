@@ -74,18 +74,21 @@ body.menu .burger span:last-child{top:21px;transform:rotate(-45deg)}
 /* ===== Reveal on scroll ===== */
 .reveal{opacity:0;transform:translateY(26px);transition:opacity 1s var(--ease) var(--d,0s),transform 1s var(--ease) var(--d,0s)}
 .reveal.in{opacity:1;transform:none}
+@media (max-width:700px){.reveal{transform:translateY(14px);transition-duration:.6s;transition-delay:0s}}
 
 /* ===== Hero slideshow ===== */
 .hero{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#000}
-.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;background-size:cover;background-position:center}
-.slide.on{opacity:1}
+.slide{position:absolute;inset:0;z-index:0;opacity:0;overflow:hidden;background-size:cover;background-position:center}
+.slide.prev{opacity:1}
+.slide.on{opacity:1;z-index:1;transition:opacity 1.4s cubic-bezier(.4,0,.2,1)}
 .slide img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease;will-change:transform}
 .slide img.loaded{opacity:1}
-.slide.on img{animation:kb var(--dur,6s) linear forwards}
-.slide.on:nth-child(even) img{animation-name:kb2}
+/* the outgoing photo keeps its slow zoom, so it never jumps back mid-fade */
+.slide.on img,.slide.prev img{animation:kb var(--dur,6s) linear forwards}
+.slide.on:nth-child(even) img,.slide.prev:nth-child(even) img{animation-name:kb2}
 @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.09) translate(-1%,-.5%)}}
 @keyframes kb2{from{transform:scale(1.09) translate(1%,0)}to{transform:scale(1.02)}}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+.hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
   background:linear-gradient(to bottom,rgba(0,0,0,.5),transparent 28%,transparent 55%,rgba(0,0,0,.72))}
 .hero-text{position:absolute;z-index:3;left:var(--pad);right:var(--pad);bottom:clamp(72px,12vh,130px);max-width:900px}
 .hero-text h1{margin:0;font:300 clamp(34px,6.4vw,84px)/1.05 var(--sans);letter-spacing:.14em;text-transform:uppercase}
@@ -109,7 +112,13 @@ body.menu .burger span:last-child{top:21px;transform:rotate(-45deg)}
 .scroll-cue{position:absolute;z-index:4;left:50%;bottom:22px;width:1px;height:46px;background:rgba(255,255,255,.25);overflow:hidden}
 .scroll-cue::after{content:"";position:absolute;left:0;top:-100%;width:1px;height:100%;background:#fff;animation:cue 2.2s var(--ease) infinite}
 @keyframes cue{to{top:100%}}
-@media (max-width:700px){.arrow{display:none}.dots{left:var(--pad);right:auto;bottom:46px}.hero-text{bottom:90px}}
+@media (max-width:700px){.arrow,.scroll-cue{display:none}.dots{left:var(--pad);right:auto;bottom:46px}.hero-text{bottom:90px}}
+/* phones held upright: show the whole photo, over a soft blurred copy of itself */
+@media (max-width:700px) and (orientation:portrait){
+  .slide::before{content:"";position:absolute;inset:0;background:inherit;filter:blur(30px) brightness(.55);transform:scale(1.25)}
+  .slide img{position:relative;object-fit:contain;object-position:50% 38%}
+  .slide.on img,.slide.prev img{animation:none}
+}
 
 /* ===== Sections ===== */
 .wrap{padding:clamp(70px,10vw,130px) var(--pad)}
