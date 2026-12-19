@@ -209,10 +209,10 @@
     );
     root.append(work);
 
-    // featured: round-robin across everything so every gallery is represented
+    // featured: the photos listed in content/featured.txt, otherwise round-robin across all galleries
     const pools = DATA.sections.map(allOf).filter(a => a.length);
-    const feat = [];
-    for (let i = 0; feat.length < 12 && pools.some(p => i < p.length); i++) pools.forEach(p => { if (p[i] && feat.length < 12) feat.push(p[i]); });
+    const feat = [...(DATA.featured || [])];
+    if (!feat.length) for (let i = 0; feat.length < 12 && pools.some(p => i < p.length); i++) pools.forEach(p => { if (p[i] && feat.length < 12) feat.push(p[i]); });
     if (feat.length) {
       root.append(h('section', { class: 'wrap', style: 'padding-top:0' },
         h('p', { class: 'eyebrow reveal', text: 'Selected frames' }),
