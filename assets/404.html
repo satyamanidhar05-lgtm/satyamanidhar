@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found</title>
+<script>
+  // /travel/ (with a slash at the end) -> /travel
+  if (location.pathname.length > 1 && location.pathname.endsWith('/') && location.pathname.split('/').length > 3)
+    location.replace(location.pathname.slice(0, -1));
+</script>
+</head>
+<body style="background:#0a0a0b;color:#ececea;font:300 16px system-ui,sans-serif;text-align:center;padding:120px 24px">
+<p>Page not found.</p>
+<p><a style="color:#e6d3a8" id="home" href="/">Back to the home page</a></p>
+<script>
+  // the site lives in the first folder of the address on github.io
+  if (location.hostname.endsWith('.github.io')) document.getElementById('home').href = '/' + location.pathname.split('/')[1] + '/';
+</script>
+</body>
+</html>
