@@ -522,4 +522,8 @@
     stage.addEventListener('pointercancel', () => { down = false; settle(stage.querySelector('.lb-img:not(.out)')); });
     return api;
   })();
+
+  // discourage saving or copying photos: no right-click / long-press menu, no dragging images out
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('dragstart', e => e.preventDefault());
 })();
