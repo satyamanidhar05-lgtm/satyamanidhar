@@ -6,6 +6,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EASE = 'cubic-bezier(.22,1,.36,1)';
+  const SLIDE = 420;   // ms, photo-to-photo slide in the full-screen viewer
 
   function h(tag, attrs, ...kids) {
     const n = document.createElement(tag);
@@ -26,6 +27,9 @@
   const allOf = s => [...s.photos, ...s.children.flatMap(c => c.photos)];
   const cover = s => (s.photos[0] || s.children[0].photos[0]);
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  /** resolves when an image is decoded and can be painted without a stutter (never waits more than 4s) */
+  const ready = img => Promise.race([img.decode ? img.decode().catch(() => {}) : null, new Promise(r => setTimeout(r, 4000))]);
 
   /** an <img> that fades in once loaded */
   function fadeImg(p, { sizes, eager, alt } = {}) {
@@ -246,18 +250,31 @@
       slides.length > 1 ? h('div', { class: 'dots' }, dots) : null,
       h('span', { class: 'scroll-cue', 'aria-hidden': 'true' }));
 
-    let i = 0, timer = null;
+    let i = 0, shown = -1, turn = 0, timer = null;
     const load = k => {
       const s = slideEls[(k + slides.length) % slides.length];
       if (!s.querySelector('img')) s.append(fadeImg(s._p, { sizes: '100vw', eager: true, alt: '' }));
+      return s.querySelector('img');
     };
-    function go(n, user) {
-      i = (n + slides.length) % slides.length;
-      load(i); load(i + 1);
-      slideEls.forEach((s, k) => { s.classList.toggle('on', k === i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
+    function show() {
+      // the previous photo stays fully visible underneath while the new one fades in over it
+      if (i !== shown) slideEls.forEach((s, k) => {
+        s.classList.toggle('prev', k === shown);
+        s.classList.toggle('on', k === i);
+        s.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+      });
+      shown = i;
       dots.forEach((d, k) => { d.classList.remove('on'); if (k === i) { void d.offsetWidth; d.classList.add('on'); } });
       clearTimeout(timer);
       if (slides.length > 1 && !REDUCED) timer = setTimeout(() => go(i + 1), dur * 1000);
+    }
+    function go(n) {
+      i = (n + slides.length) % slides.length;
+      clearTimeout(timer);
+      const t = ++turn, img = load(i);
+      load(i + 1); load(i - 1);
+      if (shown < 0) show();
+      else ready(img).then(() => { if (t === turn && wrap.isConnected) show(); });
     }
     go(0);
     wrap.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1, true); if (e.key === 'ArrowLeft') go(i - 1, true); });
@@ -388,29 +405,36 @@
     const box = $('#lb'), stage = $('#lbStage'), tEl = $('#lbTitle'), cEl = $('#lbCount');
     let list = [], idx = 0, open = false, zoomed = false, lastFocus = null;
 
-    function show(i, dir = 0) {
+    const picture = p => h('img', { class: 'lb-img', alt: p.title || '', draggable: 'false',
+      sizes: '100vw', srcset: srcset(p), src: mid(p) });
+    let turn = 0;
+
+    function show(i, dir = 0, from = 0) {
       idx = (i + list.length) % list.length;
-      const p = list[idx];
+      const p = list[idx], t = ++turn;
       zoom(false);
-      const old = stage.querySelector('.lb-img:not(.out)');
-      const img = h('img', { class: 'lb-img', alt: p.title || '', draggable: 'false',
-        srcset: srcset(p), sizes: '100vw', src: mid(p) });
-      stage.style.backgroundImage = '';
-      const done = () => {
-        img.classList.add('loaded');
-        if (dir && !REDUCED) img.animate([{ transform: `translateX(${dir * 60}px)` }, { transform: 'none' }], { duration: 550, easing: EASE });
-      };
-      img.addEventListener('load', done, { once: true });
-      stage.append(img);
-      if (img.complete && img.naturalWidth) done();
-      if (old) {
-        old.classList.add('out'); old.classList.remove('loaded');
-        if (dir && !REDUCED) old.animate([{ transform: 'none' }, { transform: `translateX(${-dir * 60}px)` }], { duration: 400, easing: EASE });
-        setTimeout(() => old.remove(), 520);
-      }
+      const img = picture(p);
       tEl.textContent = p.title || ''; cEl.textContent = `${idx + 1} / ${list.length}`;
-      // preload neighbours
-      [idx + 1, idx - 1].forEach(k => { const q = list[(k + list.length) % list.length]; if (q) new Image().src = mid(q); });
+      const place = () => {
+        if (t !== turn) return;
+        const w = stage.clientWidth;
+        stage.querySelectorAll('.lb-img').forEach(old => {
+          if (old.classList.contains('out')) return old.remove();
+          old.classList.add('out');
+          if (!dir || REDUCED) return old.remove();
+          old.style.transition = 'none'; old.style.transform = '';
+          old.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${-dir * w}px)` }],
+            { duration: SLIDE, easing: EASE, fill: 'forwards' });
+          setTimeout(() => old.remove(), SLIDE);
+        });
+        if (dir) img.classList.add('loaded');
+        stage.append(img);
+        if (dir && !REDUCED) img.animate([{ transform: `translateX(${dir * w + from}px)` }, { transform: 'none' }], { duration: SLIDE, easing: EASE });
+        else requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('loaded')));
+        // fetch the neighbours in the same size the screen will ask for
+        [idx + 1, idx - 1].forEach(k => ready(picture(list[(k + list.length) % list.length])));
+      };
+      ready(img).then(place);
     }
     function zoom(on, ev) {
       const img = stage.querySelector('.lb-img:not(.out)');
@@ -434,20 +458,20 @@
       },
       close(now) {
         if (!open) return; open = false;
-        box.classList.remove('show'); zoom(false);
+        turn++; box.classList.remove('show'); zoom(false);
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         const fin = () => { box.hidden = true; stage.replaceChildren(); };
         if (now || REDUCED) fin(); else setTimeout(fin, 400);
         if (!document.body.classList.contains('menu')) document.body.classList.remove('locked');
         lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
       },
-      next() { if (open) show(idx + 1, 1); },
-      prev() { if (open) show(idx - 1, -1); },
+      next(from) { if (open) show(idx + 1, 1, from); },
+      prev(from) { if (open) show(idx - 1, -1, from); },
     };
 
     $('#lbClose').addEventListener('click', () => api.close());
-    $('#lbNext').addEventListener('click', api.next);
-    $('#lbPrev').addEventListener('click', api.prev);
+    $('#lbNext').addEventListener('click', () => api.next());
+    $('#lbPrev').addEventListener('click', () => api.prev());
     $('#lbFs').addEventListener('click', () => {
       if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen && box.requestFullscreen().catch(() => {});
     });
@@ -461,7 +485,9 @@
 
     // pointer: click = zoom toggle / close on backdrop, drag/swipe = navigate or dismiss
     let sx = 0, sy = 0, dx = 0, dy = 0, down = false, lastTap = 0, moved = false;
-    stage.addEventListener('pointerdown', e => { down = true; moved = false; sx = e.clientX; sy = e.clientY; dx = dy = 0; });
+    let t0 = 0;
+    const settle = img => { if (img) { img.style.transition = ''; img.style.transform = ''; } };
+    stage.addEventListener('pointerdown', e => { down = true; moved = false; sx = e.clientX; sy = e.clientY; dx = dy = 0; t0 = e.timeStamp; });
     stage.addEventListener('pointermove', e => {
       if (zoomed && e.pointerType === 'mouse') {
         const img = stage.querySelector('.lb-img:not(.out)'); if (!img) return;
@@ -473,14 +499,16 @@
       dx = e.clientX - sx; dy = e.clientY - sy;
       if (Math.abs(dx) > 8 || Math.abs(dy) > 8) moved = true;
       const img = stage.querySelector('.lb-img:not(.out)');
-      if (img && moved) { img.style.transition = 'none'; img.style.transform = `translate(${dx * .6}px,${dy * .4}px)`; }
+      // the photo follows the finger: sideways to change photo, down to close
+      if (img && moved) { img.style.transition = 'none'; img.style.transform = Math.abs(dx) > Math.abs(dy) ? `translateX(${dx}px)` : `translateY(${Math.max(0, dy) * .6}px)`; }
     });
     const end = e => {
       if (!down) return; down = false;
       const img = stage.querySelector('.lb-img:not(.out)');
-      if (img) { img.style.transition = ''; img.style.transform = ''; }
+      const flick = Math.abs(dx) > 25 && Math.abs(dx) / Math.max(1, e.timeStamp - t0) > .4;
+      if (!zoomed && (Math.abs(dx) > 60 || flick) && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? api.next(dx) : api.prev(dx); return; }
+      settle(img);
       if (zoomed) { if (e.target.classList && e.target.classList.contains('lb-img')) zoom(false); else api.close(); return; }
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? api.next() : api.prev(); return; }
       if (dy > 110) { api.close(); return; }
       if (!moved) {
         const onImg = e.target.classList && e.target.classList.contains('lb-img');
@@ -491,7 +519,7 @@
       }
     };
     stage.addEventListener('pointerup', end);
-    stage.addEventListener('pointercancel', () => { down = false; });
+    stage.addEventListener('pointercancel', () => { down = false; settle(stage.querySelector('.lb-img:not(.out)')); });
     return api;
   })();
 })();
