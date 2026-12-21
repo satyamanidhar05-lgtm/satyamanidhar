@@ -1,13 +1,21 @@
 # Photos shown in the "Featured" section on the home page, in this order.
 # One per line:   folder inside photos / file name
 # Leave the file empty to let the site pick automatically.
-Travel/Ladakh/IMG_020.jpg
-Travel/Tamil Nadu/IMG_007.jpg
-Travel/Ladakh/IMG_009.jpg
-Travel/Tamil Nadu/IMG_016.jpg
-Travel/Ladakh/IMG_003.jpg
-Travel/Tamil Nadu/IMG_012.jpg
-Travel/Ladakh/IMG_010.jpg
-Travel/Tamil Nadu/IMG_002.jpg
-Travel/Ladakh/IMG_015.jpg
-Travel/Tamil Nadu/IMG_017.jpg
+Aerial/IMG_004.jpg
+Landscape/IMG_070.jpg
+Waterfalls/IMG_008.jpg
+Night/IMG_016.jpg
+Beach/IMG_002.jpg
+Shot on Phone/IMG_007.jpg
+Aerial/IMG_027.jpg
+Landscape/IMG_047.jpg
+Night/IMG_008.jpg
+Waterfalls/IMG_001.jpg
+Beach/IMG_023.jpg
+Shot on Phone/IMG_024.jpg
+Aerial/IMG_022.jpg
+Landscape/IMG_005.jpg
+Night/IMG_015.jpg
+Waterfalls/IMG_018.jpg
+Beach/IMG_020.jpg
+Shot on Phone/IMG_029.jpg
