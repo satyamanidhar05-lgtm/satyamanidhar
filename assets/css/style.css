@@ -137,6 +137,14 @@ body.menu .burger span:last-child{top:21px;transform:rotate(-45deg)}
 .card:hover h3{letter-spacing:.3em}
 .card small{font:300 12px var(--sans);letter-spacing:.12em;color:rgba(255,255,255,.7)}
 .cards.wide .card{aspect-ratio:3/2}
+@media(min-width:900px){
+.cards.one-row{grid-template-columns:repeat(6,1fr);gap:12px}
+.cards.one-row .card{aspect-ratio:3/4}
+.cards.one-row .card .meta{left:12px;right:12px;bottom:14px;flex-direction:column;align-items:flex-start;gap:4px}
+.cards.one-row .card h3{font-size:12px;letter-spacing:.16em}
+.cards.one-row .card:hover h3{letter-spacing:.2em}
+.cards.one-row .card small{font-size:11px}
+}
 
 /* ===== Page banner ===== */
 .banner{background:#000;text-align:center;padding:calc(var(--hh) + clamp(46px,8vw,90px)) var(--pad) clamp(40px,6vw,70px)}
