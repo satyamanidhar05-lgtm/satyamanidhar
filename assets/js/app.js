@@ -124,7 +124,7 @@
     const ul = $('#navlist');
     const li = (label, href, kids) => h('li', { class: kids ? 'has-sub' : '' }, h('a', { class: 'top', href, 'data-nav': href }, label), kids);
     ul.append(li('Home', ROOT));
-    DATA.sections.forEach(s => {
+    DATA.sections.filter(s => s.menu !== false).forEach(s => {
       let sub = null;
       if (s.children.length) {
         const cols = s.children.length > 14 ? 3 : s.children.length > 6 ? 2 : 1;
