@@ -157,6 +157,7 @@ def parse_settings():
         "slideshow_seconds": "6", "prints_url": "", "prints_button": "Buy prints",
         "about_heading": "About", "contact_heading": "Get in touch",
         "contact_text": "", "footer_text": "",
+        "cards_only": "", "ignore_folders": "",
     }
     for line in read_text(CONTENT / "settings.txt").splitlines():
         line = line.strip()
@@ -204,6 +205,8 @@ def main():
         sys.exit("No `photos` folder found.")
 
     settings = parse_settings()
+    names = lambda key: {pretty(n).lower() for n in re.split(r"[,;]", settings.get(key, "")) if n.strip()}
+    cards_only, ignored = names("cards_only"), names("ignore_folders")
     slugs = set()
 
     def unique(slug):
@@ -217,6 +220,8 @@ def main():
 
     for folder in subdirs_in(PHOTOS):
         low = pretty(folder.name).lower()
+        if low in ignored:
+            continue
         if low == "home":
             print("Home slideshow ...")
             home = photos_of(folder)
@@ -238,7 +243,10 @@ def main():
         intro = paragraphs(read_text(CONTENT / "intro" / f"{folder.name}.txt")
                            or read_text(CONTENT / "intro" / f"{pretty(folder.name)}.txt"))
         sections.append({"name": pretty(folder.name, True), "slug": unique(slugify(folder.name)),
-                         "photos": own, "children": children, "intro": intro})
+                         "photos": own, "children": children, "intro": intro,
+                         "menu": low not in cards_only})
+
+    sections.sort(key=lambda s: not s["menu"])   # menu sections (Travel) first, card-only ones after
 
     # remove files of photos that were deleted
     for f in OUT_PHOTOS.iterdir():
