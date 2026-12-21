@@ -227,7 +227,7 @@
     const work = h('section', { class: 'wrap', id: 'work' },
       h('p', { class: 'eyebrow reveal', text: 'Portfolio' }),
       h('h2', { class: 'h2 reveal', text: 'Explore the work' }),
-      h('div', { class: 'cards' }, DATA.sections.map((s, i) => card(url(s.slug), s.name, allOf(s).length, cover(s), i)))
+      h('div', { class: 'cards one-row' }, DATA.sections.filter(s => !s.children.length).map((s, i) => card(url(s.slug), s.name, allOf(s).length, cover(s), i)))
     );
     root.append(work);
 
