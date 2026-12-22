@@ -24,6 +24,8 @@ contact_text: Available for commissions, collaborations and print enquiries.
 
 # --- Folders that show only as cards in "Explore the work" (not in the top menu) ---
 cards_only: Aerial, Beach, Landscape, Night, Shot on Phone, Waterfalls
+# --- Card picture for a folder (folder/photo name). Without one, the first photo is used. ---
+covers: Aerial/IMG_020.jpg
 # --- Folders inside "photos" that the website should never publish ---
 ignore_folders: Manidhar's Photos
 
