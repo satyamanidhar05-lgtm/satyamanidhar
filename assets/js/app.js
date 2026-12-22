@@ -25,7 +25,7 @@
   const biggest = p => p.srcs[p.srcs.length - 1][1];
   const mid = p => (p.srcs[1] || p.srcs[0])[1];
   const allOf = s => [...s.photos, ...s.children.flatMap(c => c.photos)];
-  const cover = s => (s.photos[0] || s.children[0].photos[0]);
+  const cover = s => (s.cover || s.photos[0] || s.children[0].photos[0]);
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
   /** resolves when an image is decoded and can be painted without a stutter (never waits more than 4s) */
@@ -431,30 +431,55 @@
       sizes: '100vw', srcset: srcset(p), src: mid(p) });
     let turn = 0;
 
+    // full-size photos fetched and decoded ahead of time, so the next one is ready before it is asked for
+    const cache = new Map();
+    function full(p) {
+      let e = cache.get(p);
+      if (e) return e;
+      const img = picture(p);
+      e = { img, done: false };
+      e.promise = (img.decode ? img.decode() : ready(img)).then(() => { e.done = true; }, () => { cache.delete(p); });
+      cache.set(p, e);
+      if (cache.size > 12) cache.delete(cache.keys().next().value);
+      return e;
+    }
+    /** the ready full photo, or else the small version at once, sharpened when the full one arrives */
+    function frame(p, t) {
+      const e = full(p);
+      if (e.done) return e.img;
+      const img = h('img', { class: 'lb-img', alt: p.title || '', draggable: 'false', src: p.srcs[0][1] });
+      e.promise.then(() => { if (t === turn && e.done) { img.sizes = '100vw'; img.srcset = srcset(p); } });
+      return img;
+    }
+
     function show(i, dir = 0, from = 0) {
       idx = (i + list.length) % list.length;
       const p = list[idx], t = ++turn;
       zoom(false);
-      const img = picture(p);
+      const img = frame(p, t);
       tEl.textContent = p.title || ''; cEl.textContent = `${idx + 1} / ${list.length}`;
       const place = () => {
         if (t !== turn) return;
         const w = stage.clientWidth;
         stage.querySelectorAll('.lb-img').forEach(old => {
+          if (old === img) return;   // a cached photo that is still on screen
           if (old.classList.contains('out')) return old.remove();
           old.classList.add('out');
           if (!dir || REDUCED) return old.remove();
           old.style.transition = 'none'; old.style.transform = '';
           old.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${-dir * w}px)` }],
             { duration: SLIDE, easing: EASE, fill: 'forwards' });
-          setTimeout(() => old.remove(), SLIDE);
+          setTimeout(() => { if (old.classList.contains('out')) old.remove(); }, SLIDE);
         });
+        // a cached photo may still carry the slide-away it left with last time: clear it
+        img.className = 'lb-img'; img.removeAttribute('style');
         if (dir) img.classList.add('loaded');
         stage.append(img);
+        img.getAnimations().forEach(a => a.cancel());   // only visible once the photo is back on the page
         if (dir && !REDUCED) img.animate([{ transform: `translateX(${dir * w + from}px)` }, { transform: 'none' }], { duration: SLIDE, easing: EASE });
         else requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('loaded')));
         // fetch the neighbours in the same size the screen will ask for
-        [idx + 1, idx - 1].forEach(k => ready(picture(list[(k + list.length) % list.length])));
+        [1, -1, 2, 3].forEach(k => full(list[(idx + k + list.length) % list.length]));
       };
       ready(img).then(place);
     }
