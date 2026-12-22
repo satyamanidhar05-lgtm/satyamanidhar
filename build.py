@@ -157,7 +157,7 @@ def parse_settings():
         "slideshow_seconds": "6", "prints_url": "", "prints_button": "Buy prints",
         "about_heading": "About", "contact_heading": "Get in touch",
         "contact_text": "", "footer_text": "",
-        "cards_only": "", "ignore_folders": "",
+        "cards_only": "", "ignore_folders": "", "covers": "",
     }
     for line in read_text(CONTENT / "settings.txt").splitlines():
         line = line.strip()
@@ -245,6 +245,18 @@ def main():
         sections.append({"name": pretty(folder.name, True), "slug": unique(slugify(folder.name)),
                          "photos": own, "children": children, "intro": intro,
                          "menu": low not in cards_only})
+
+    # "covers: Aerial/IMG_020.jpg" picks the card picture for that folder (default: its first photo)
+    for entry in re.split(r"[,;]", settings.get("covers", "")):
+        path = entry.strip().lower()
+        if not path:
+            continue
+        name = pretty(path.split("/")[0]).lower()
+        section = next((s for s in sections if s["name"].lower() == name), None)
+        if section and path in by_path:
+            section["cover"] = by_path[path]
+        else:
+            print(f"  ! covers: no photo called {entry.strip()}")
 
     sections.sort(key=lambda s: not s["menu"])   # menu sections (Travel) first, card-only ones after
 
